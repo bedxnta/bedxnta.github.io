@@ -18,25 +18,78 @@
 </head>
 <body>
 
-    <!-- Main Website -->
-    <main class="container">
-        <aside class="scroll-rail" aria-label="Page sections">
-            <span class="scroll-rail-label">ON THIS PAGE</span>
-            <span class="scroll-rail-current" id="scroll-current" aria-hidden="true">INTRO</span>
-            <div class="scroll-rail-track" aria-hidden="true">
-                <span class="scroll-rail-progress" id="scroll-progress"></span>
+    <!-- Desktop Artcraft-style Scroll Ruler & Morphing Side Navigation -->
+    <aside class="artcraft-ruler" id="artcraft-ruler" role="scrollbar" aria-label="Page position" aria-controls="main-content" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+        <div class="ruler-backdrop" aria-hidden="true"></div>
+        <div class="ruler-track" id="ruler-track" aria-hidden="true"></div>
+        <div class="ruler-lens" id="ruler-lens" aria-hidden="true"></div>
+        <div class="ruler-cursor" id="ruler-cursor" aria-hidden="true"></div>
+        <div class="ruler-indicator" id="ruler-indicator" aria-hidden="true">
+            <div class="ruler-indicator-line"></div>
+            <div class="ruler-percent" id="ruler-percent">
+                <span class="ruler-digits" id="ruler-digits"></span><span>%</span>
             </div>
-            <nav class="scroll-rail-nav" aria-label="Section navigation">
-                <span class="scroll-rail-marker" id="scroll-marker" aria-hidden="true"></span>
-                <a href="#intro" aria-label="Introduction" aria-current="location" data-section-name="INTRO"><span>00</span><i>INTRO</i></a>
-                <a href="#about" aria-label="About" data-section-name="ABOUT"><span>01</span><i>ABOUT</i></a>
-                <a href="#projects" aria-label="Projects" data-section-name="WORK"><span>02</span><i>WORK</i></a>
-                <a href="#applets" aria-label="Applets" data-section-name="TOOLS"><span>03</span><i>TOOLS</i></a>
-                <a href="#pc-specs" aria-label="Setup" data-section-name="SETUP"><span>04</span><i>SETUP</i></a>
-                <a href="#contact" aria-label="Contact" data-section-name="CONTACT"><span>05</span><i>CONTACT</i></a>
-                <a href="#donate" aria-label="Support" data-section-name="SUPPORT"><span>06</span><i>SUPPORT</i></a>
+        </div>
+    </aside>
+
+    <nav class="artcraft-toc" id="artcraft-toc" aria-label="Section navigation">
+        <a class="artcraft-toc-link" href="#intro" aria-label="Jump to INTRO" aria-current="location" data-section-name="INTRO"></a>
+        <a class="artcraft-toc-link" href="#about" aria-label="Jump to ABOUT" data-section-name="ABOUT"></a>
+        <a class="artcraft-toc-link" href="#projects" aria-label="Jump to WORK" data-section-name="WORK"></a>
+        <a class="artcraft-toc-link" href="#applets" aria-label="Jump to TOOLS" data-section-name="TOOLS"></a>
+        <a class="artcraft-toc-link" href="#pc-specs" aria-label="Jump to SETUP" data-section-name="SETUP"></a>
+        <a class="artcraft-toc-link" href="#contact" aria-label="Jump to CONTACT" data-section-name="CONTACT"></a>
+        <a class="artcraft-toc-link" href="#donate" aria-label="Jump to SUPPORT" data-section-name="SUPPORT"></a>
+    </nav>
+
+    <aside class="mobile-nav" id="mobile-nav" aria-label="Page navigation">
+        <div class="mobile-nav-drawer" id="mobile-nav-drawer" aria-hidden="true">
+            <div class="mobile-nav-drawer-header">
+                <span class="mobile-nav-drawer-title">SECTION INDEX</span>
+                <span class="mobile-nav-drawer-hint" id="mobile-drawer-percent">000%</span>
+            </div>
+            <div class="mobile-scrub-strip" id="mobile-scrub-strip" role="slider" aria-label="Scroll position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <div class="mobile-scrub-ticks" aria-hidden="true"></div>
+                <div class="mobile-scrub-fill" id="mobile-scrub-fill" aria-hidden="true"></div>
+                <div class="mobile-scrub-thumb" id="mobile-scrub-thumb" aria-hidden="true"></div>
+                <span class="mobile-scrub-label" aria-hidden="true"></span>
+            </div>
+            <nav class="mobile-nav-list" aria-label="Section navigation">
+                <a href="#intro" aria-current="location" data-index="00" data-section-name="INTRO"><span>00</span><b>INTRO</b></a>
+                <a href="#about" data-index="01" data-section-name="ABOUT"><span>01</span><b>ABOUT</b></a>
+                <a href="#projects" data-index="02" data-section-name="WORK"><span>02</span><b>WORK</b></a>
+                <a href="#applets" data-index="03" data-section-name="TOOLS"><span>03</span><b>TOOLS</b></a>
+                <a href="#pc-specs" data-index="04" data-section-name="SETUP"><span>04</span><b>SETUP</b></a>
+                <a href="#contact" data-index="05" data-section-name="CONTACT"><span>05</span><b>CONTACT</b></a>
+                <a href="#donate" data-index="06" data-section-name="SUPPORT"><span>06</span><b>SUPPORT</b></a>
             </nav>
-        </aside>
+        </div>
+
+        <div class="mobile-nav-dock" id="mobile-nav-dock">
+            <div class="mobile-dock-progress" aria-hidden="true">
+                <div class="mobile-dock-progress-fill" id="mobile-dock-progress-fill"></div>
+            </div>
+            <div class="mobile-nav-bar" id="mobile-nav-bar">
+                <button class="mobile-nav-current" id="mobile-nav-current" type="button" aria-expanded="false" aria-controls="mobile-nav-drawer">
+                    <span class="mobile-status-dot" aria-hidden="true"></span>
+                    <span class="mobile-current-index" id="mobile-current-index">00</span>
+                    <span class="mobile-current-name" id="mobile-current-name">INTRO</span>
+                </button>
+                <div class="mobile-nav-right">
+                    <span class="mobile-percent" id="mobile-percent" aria-hidden="true">000%</span>
+                    <button class="mobile-nav-toggle" id="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Toggle section index">
+                        <span>INDEX</span>
+                        <svg class="mobile-toggle-chevron" viewBox="0 0 12 12" aria-hidden="true">
+                            <path d="M2.5 7.5L6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Website -->
+    <main class="container" id="main-content">
 
         <header class="site-header">
             <a class="wordmark" href="#" aria-label="Bedanta D home">BD<span>.</span></a>
@@ -345,7 +398,7 @@
                     <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/23.%20Flowers/Cornflower.png" alt="Contact icon">
                     <div class="card-copy">
                         <span class="card-title">Discord</span>
-                        <p class="card-meta">@bedanjo</p>
+                        <p class="card-meta">@uhcosmo</p>
                     </div>
                 </article>
 
@@ -361,7 +414,7 @@
                     <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/23.%20Flowers/Pink_Petals.png" alt="Contact icon">
                     <div class="card-copy">
                         <span class="card-title">Instagram</span>
-                        <p class="card-meta"><a href="https://instagram.com/7teen.april" target="_blank">@7teen.april</a></p>
+                        <p class="card-meta"><a href="https://instagram.com/7teen.april" target="_blank">@bedxnta</a></p>
                     </div>
                 </article>
             </div>
