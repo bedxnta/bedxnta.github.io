@@ -6,46 +6,21 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
 const desktopMedia = window.matchMedia("(min-width: 1024px)");
 const savedTheme = document.documentElement.dataset.theme || "light";
 
-themeToggle.setAttribute("aria-pressed", String(savedTheme === "dark"));
-themeToggle.setAttribute("aria-label", `Switch to ${savedTheme === "dark" ? "light" : "dark"} mode`);
-themeToggle.querySelector(".theme-toggle-label").textContent = savedTheme === "dark" ? "LIGHT" : "DARK";
-themeColor.content = savedTheme === "dark" ? "#111111" : "#f3f3ef";
+const applyThemeUi = (isDark) => {
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+    themeToggle.querySelector(".theme-toggle-label").textContent = isDark ? "light" : "dark";
+    themeColor.content = isDark ? "#111111" : "#f9f9f8";
+};
 
-const revealItems = document.querySelectorAll(
-    "main > section:not(.hero), .section-heading, .about > p, .section-grid > .card, #pc-specs .specs-divider, #pc-specs .peripherals-title"
-);
-
-revealItems.forEach((item) => item.classList.add("reveal"));
-document.querySelectorAll(".section-grid").forEach((grid) => {
-    grid.querySelectorAll(":scope > .card").forEach((card, index) => {
-        card.style.setProperty("--reveal-delay", `${Math.min(index * 80, 320)}ms`);
-    });
-});
-
-if (prefersReducedMotion.matches || !("IntersectionObserver" in window)) {
-    revealItems.forEach((item) => item.classList.add("is-visible"));
-} else {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("is-visible");
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-
-    revealItems.forEach((item) => revealObserver.observe(item));
-}
+applyThemeUi(savedTheme === "dark");
 
 themeToggle.addEventListener("click", () => {
     const isDark = document.documentElement.dataset.theme !== "dark";
     const theme = isDark ? "dark" : "light";
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("bedanta-theme", theme);
-    themeToggle.setAttribute("aria-pressed", String(isDark));
-    themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
-    themeToggle.querySelector(".theme-toggle-label").textContent = isDark ? "LIGHT" : "DARK";
-    themeColor.content = isDark ? "#111111" : "#f3f3ef";
+    applyThemeUi(isDark);
 });
 
 const texts = [
@@ -66,11 +41,8 @@ setInterval(() => {
     changingText.classList.remove("text-change");
     void changingText.offsetWidth;
     changingText.classList.add("text-change");
-}, 2500);
+}, 2800);
 
-/* =========================================================
-   Helpers
-   ========================================================= */
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smoothstep = (t) => {
@@ -87,9 +59,7 @@ const cubicBezierPoint = (p0, p1, p2, p3, t) => {
     );
 };
 
-/* =========================================================
-   Desktop Artcraft Tick Ruler & Per-Character Morphing TOC
-   ========================================================= */
+// Desktop ruler & morphing TOC
 const rulerEl = document.getElementById("artcraft-ruler");
 const rulerTrack = document.getElementById("ruler-track");
 const rulerLens = document.getElementById("ruler-lens");
@@ -99,11 +69,11 @@ const rulerDigitsEl = document.getElementById("ruler-digits");
 const tocEl = document.getElementById("artcraft-toc");
 const tocLinks = [...document.querySelectorAll(".artcraft-toc-link")];
 
-/* =========================================================
-   Mobile / Tablet HUD Dock & Section Drawer
-   ========================================================= */
+// Mobile dock & section drawer
 const mobileNavEl = document.getElementById("mobile-nav");
 const mobileDrawerEl = document.getElementById("mobile-nav-drawer");
+const mobileDrawerPercentEl = document.getElementById("mobile-drawer-percent");
+const mobileDockProgressFill = document.getElementById("mobile-dock-progress-fill");
 const mobileToggleBtn = document.getElementById("mobile-nav-toggle");
 const mobileCurrentBtn = document.getElementById("mobile-nav-current");
 const mobileCurrentIdxEl = document.getElementById("mobile-current-index");
@@ -136,7 +106,7 @@ for (let i = 0; i <= 100; i++) {
     tickRows.push({ el: row, ratio: i / 100 });
 }
 
-// Build 3-digit slot-machine odometer columns
+// Build 3-digit odometer columns
 const digitColumns = [];
 for (let d = 0; d < 3; d++) {
     const col = document.createElement("span");
@@ -150,7 +120,7 @@ for (let d = 0; d < 3; d++) {
     digitColumns.push(col);
 }
 
-// Build per-character spans for each desktop TOC item
+// Build per-character spans for desktop TOC
 const measurer = document.createElement("span");
 measurer.className = "artcraft-toc-char";
 measurer.style.visibility = "hidden";
@@ -181,19 +151,19 @@ const tocItems = tocLinks.map((link, index) => {
         link,
         chars,
         totalWidth: 0,
-        charHeight: 42,
+        charHeight: 28,
         hoverMix: 0,
         isHovered: false
     };
 });
 
-const TOP_PAD = 60;
+const TOP_PAD = 56;
 const BOT_PAD = 18;
-const TOC_TOP_BASE = 46;
-const TOC_ROW_GAP = 24;
-const TOC_ACTIVE_GAP = 28;
-const DOCK_SCALE = 20 / 42;
-const RAIL_SCALE = 21 / 42;
+const TOC_TOP_BASE = 44;
+const TOC_ROW_GAP = 20;
+const TOC_ACTIVE_GAP = 22;
+const DOCK_SCALE = 14 / 28;
+const RAIL_SCALE = 15 / 28;
 
 let vw = window.innerWidth;
 let vh = window.innerHeight;
@@ -239,7 +209,7 @@ const measureCharWidths = () => {
 
         const totalRect = measurer.getBoundingClientRect();
         item.totalWidth = totalRect.width;
-        item.charHeight = totalRect.height || 42;
+        item.charHeight = totalRect.height || 28;
 
         const range = document.createRange();
         item.chars.forEach((c, idx) => {
@@ -260,7 +230,6 @@ const measureLayout = () => {
     maxScroll = Math.max(1, docH - vh);
     sectionOffsets = sections.map((sec) => sec.getBoundingClientRect().top + window.scrollY);
 
-    // Compute monotonically increasing scroll anchors so every section activates cleanly
     const count = sections.length;
     anchorY = new Array(count).fill(0);
     if (count > 1) {
@@ -268,17 +237,16 @@ const measureLayout = () => {
         anchorY[count - 1] = clamp(sectionOffsets[count - 1] - 120, 0, maxScroll);
         for (let i = count - 2; i >= 1; i--) {
             const ideal = Math.max(0, sectionOffsets[i] - 96);
-            anchorY[i] = Math.min(ideal, Math.max(0, anchorY[i + 1] - 160));
+            anchorY[i] = Math.min(ideal, Math.max(0, anchorY[i + 1] - 140));
         }
     }
 
-    // Proportional Y positions for scrollbar-hover minimap TOC
     const mapSpan = Math.max(1, vh - TOP_PAD - BOT_PAD);
     mapTocY = sectionOffsets.map((offset, idx) => {
         if (idx === 0) return TOP_PAD;
         return TOP_PAD + clamp(offset / Math.max(1, docH), 0, 1) * mapSpan;
     });
-    const minGap = 22;
+    const minGap = 20;
     for (let i = 1; i < mapTocY.length; i++) {
         if (mapTocY[i] < mapTocY[i - 1] + minGap) {
             mapTocY[i] = mapTocY[i - 1] + minGap;
@@ -349,16 +317,12 @@ const updateOdometer = (pctInt) => {
 };
 
 const updateMobileNav = (scrollY, progress) => {
-    if (!prefersReducedMotion.matches) {
-        document.documentElement.style.setProperty(
-            "--background-parallax-y",
-            `${scrollY * -0.04}px`
-        );
-    } else {
-        document.documentElement.style.removeProperty("--background-parallax-y");
-    }
-
     const pctInt = Math.round(progress * 100);
+    const pctText = `${String(pctInt).padStart(3, "0")}%`;
+
+    if (mobileDockProgressFill) {
+        mobileDockProgressFill.style.transform = `scaleX(${progress.toFixed(4)})`;
+    }
     if (mobileScrubFill) {
         mobileScrubFill.style.transform = `scaleX(${progress.toFixed(4)})`;
     }
@@ -371,7 +335,10 @@ const updateMobileNav = (scrollY, progress) => {
         mobileScrubStrip.setAttribute("aria-valuenow", String(pctInt));
     }
     if (mobilePercentEl) {
-        mobilePercentEl.textContent = `${String(pctInt).padStart(3, "0")}%`;
+        mobilePercentEl.textContent = pctText;
+    }
+    if (mobileDrawerPercentEl) {
+        mobileDrawerPercentEl.textContent = pctText;
     }
 
     const activationLine = scrollY + 32;
@@ -389,13 +356,10 @@ const updateMobileNav = (scrollY, progress) => {
 };
 
 const renderDesktopNav = (scrollY, progress) => {
-    document.documentElement.style.removeProperty("--background-parallax-y");
-
     const mapSpan = Math.max(1, vh - TOP_PAD - BOT_PAD);
     const normalSpan = Math.max(1, docH - TOP_PAD - BOT_PAD);
     const reduced = prefersReducedMotion.matches;
 
-    // 1. Update 101 tick rows (smoothly interpolate 1:1 document scale <-> compressed minimap)
     for (let i = 0; i < tickRows.length; i++) {
         const tick = tickRows[i];
         const yNormal = TOP_PAD + tick.ratio * normalSpan - scrollY;
@@ -404,30 +368,26 @@ const renderDesktopNav = (scrollY, progress) => {
         tick.el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
     }
 
-    // 2. Viewport lens box (visible in scrollbar hover mode)
     const lensH = Math.max(14, (vh / Math.max(1, docH)) * mapSpan);
     const lensY = TOP_PAD + (scrollY / Math.max(1, docH)) * mapSpan;
     rulerLens.style.height = `${lensH.toFixed(2)}px`;
     rulerLens.style.transform = `translate3d(0, ${lensY.toFixed(2)}px, 0)`;
     rulerLens.style.opacity = String(hoverMix);
 
-    // 3. Hover cursor hairline
     rulerCursor.style.transform = `translate3d(0, ${pointerY.toFixed(2)}px, 0)`;
     rulerCursor.style.opacity = String(cursorMix);
 
-    // 4. Active blue progress indicator + odometer percentage
     const indicatorY = TOP_PAD + progress * mapSpan;
     rulerIndicator.style.transform = `translate3d(0, ${indicatorY.toFixed(2)}px, 0)`;
     rulerIndicator.style.opacity = String(indicatorMix);
     updateOdometer(Math.round(progress * 100));
 
-    // 5. Compute section transition progress u[i] and docking fraction dockFrac[i]
     const count = tocItems.length;
     const u = new Array(count).fill(0);
     const dockFrac = new Array(count).fill(0);
 
     if (count > 0) {
-        const introSpan = Math.max(120, Math.min(340, (anchorY[1] || 400) * 0.48));
+        const introSpan = Math.max(120, Math.min(300, (anchorY[1] || 360) * 0.48));
         u[0] = clamp(scrollY / introSpan, 0, 1);
     }
 
@@ -439,12 +399,10 @@ const renderDesktopNav = (scrollY, progress) => {
         u[i] = clamp((seg - peelStart) / (1 - peelStart), 0, 1);
     }
 
-    // Shrink & dock section i BEFORE section i+1's leading letters exit the vertical rail (at u ~ 0.51)
     for (let i = 1; i < count - 1; i++) {
         dockFrac[i] = smoothstep(clamp((u[i + 1] - 0.38) / 0.34, 0, 1));
     }
 
-    // Determine active section for aria-current
     let activeIndex = 0;
     for (let i = 1; i < count; i++) {
         if (scrollY >= anchorY[i] - 24) {
@@ -458,10 +416,9 @@ const renderDesktopNav = (scrollY, progress) => {
         setActiveSection(sections[activeIndex].id);
     }
 
-    // 6. Position every character of every TOC item
-    const rightAnchor = vw - 58;
-    const railX = vw - 28;
-    const bottomBaseY = vh - 32;
+    const rightAnchor = vw - 56;
+    const railX = vw - 26;
+    const bottomBaseY = vh - 30;
 
     for (let i = 0; i < count; i++) {
         const item = tocItems[i];
@@ -479,8 +436,8 @@ const renderDesktopNav = (scrollY, progress) => {
         const targetMapY = mapTocY[i] ?? pastY;
         const staggerSpan = reduced ? 0 : 0.34;
         const railCenterY = lerp(
-            bottomY - 68 - (RAIL_SCALE * W) * 0.5,
-            (i === 0 ? pastY : activeY) + 76 + (RAIL_SCALE * W) * 0.5,
+            bottomY - 64 - (RAIL_SCALE * W) * 0.5,
+            (i === 0 ? pastY : activeY) + 72 + (RAIL_SCALE * W) * 0.5,
             clamp((ui - 0.12) / 0.76, 0, 1)
         );
 
@@ -494,7 +451,7 @@ const renderDesktopNav = (scrollY, progress) => {
             let ny = bottomY;
             let nAngle = 0;
             let nScale = DOCK_SCALE;
-            let nMix = 0.35;
+            let nMix = 0.38;
 
             if (reduced) {
                 if (i === 0) {
@@ -502,13 +459,13 @@ const renderDesktopNav = (scrollY, progress) => {
                     nx = dockX;
                     ny = docked ? pastY : bottomY;
                     nScale = DOCK_SCALE;
-                    nMix = docked ? 0.35 : 0.95;
+                    nMix = docked ? 0.38 : 0.92;
                 } else if (ui >= 0.85) {
                     const df = dockFrac[i] >= 0.5 ? 1 : 0;
                     nx = lerp(activeX, dockX, df);
                     ny = lerp(activeY, pastY, df);
                     nScale = lerp(1, DOCK_SCALE, df);
-                    nMix = lerp(1, 0.35, df);
+                    nMix = lerp(1, 0.38, df);
                 }
             } else if (i === 0) {
                 if (ui <= 0) {
@@ -516,13 +473,13 @@ const renderDesktopNav = (scrollY, progress) => {
                     ny = bottomY;
                     nAngle = 0;
                     nScale = DOCK_SCALE;
-                    nMix = 0.95;
+                    nMix = 0.92;
                 } else if (ui >= 1) {
                     nx = dockX;
                     ny = pastY;
                     nAngle = 0;
                     nScale = DOCK_SCALE;
-                    nMix = 0.35;
+                    nMix = 0.38;
                 } else {
                     const revNorm = distRight / Math.max(1, W);
                     const uc = clamp((ui - revNorm * staggerSpan) / (1 - staggerSpan), 0, 1);
@@ -534,7 +491,7 @@ const renderDesktopNav = (scrollY, progress) => {
                         ny = cubicBezierPoint(bottomY, bottomY, lerp(bottomY, yRail, 0.25), yRail, t);
                         nAngle = lerp(0, -90, t);
                         nScale = lerp(DOCK_SCALE, RAIL_SCALE, t);
-                        nMix = lerp(0.95, 0.55, t);
+                        nMix = lerp(0.92, 0.55, t);
                     } else if (uc <= 0.78) {
                         nx = railX;
                         ny = yRail;
@@ -547,7 +504,7 @@ const renderDesktopNav = (scrollY, progress) => {
                         ny = cubicBezierPoint(yRail, lerp(yRail, pastY, 0.75), pastY, pastY, t);
                         nAngle = lerp(-90, 0, t);
                         nScale = lerp(RAIL_SCALE, DOCK_SCALE, t);
-                        nMix = lerp(0.5, 0.35, t);
+                        nMix = lerp(0.5, 0.38, t);
                     }
                 }
             } else {
@@ -556,7 +513,7 @@ const renderDesktopNav = (scrollY, progress) => {
                     ny = bottomY;
                     nAngle = 0;
                     nScale = DOCK_SCALE;
-                    nMix = 0.35;
+                    nMix = 0.38;
                 } else if (ui < 1) {
                     const revNorm = distRight / Math.max(1, W);
                     const uc = clamp((ui - revNorm * staggerSpan) / (1 - staggerSpan), 0, 1);
@@ -568,20 +525,20 @@ const renderDesktopNav = (scrollY, progress) => {
                         ny = cubicBezierPoint(bottomY, bottomY, lerp(bottomY, yRail, 0.25), yRail, t);
                         nAngle = lerp(0, -90, t);
                         nScale = lerp(DOCK_SCALE, RAIL_SCALE, t);
-                        nMix = lerp(0.35, 0.48, t);
+                        nMix = lerp(0.38, 0.5, t);
                     } else if (uc <= 0.78) {
                         nx = railX;
                         ny = yRail;
                         nAngle = -90;
                         nScale = RAIL_SCALE;
-                        nMix = 0.48;
+                        nMix = 0.5;
                     } else {
                         const t = smoothstep((uc - 0.78) / 0.22);
                         nx = cubicBezierPoint(railX, railX, lerp(railX, activeX, 0.25), activeX, t);
                         ny = cubicBezierPoint(yRail, lerp(yRail, activeY, 0.75), activeY, activeY, t);
                         nAngle = lerp(-90, 0, t);
                         nScale = lerp(RAIL_SCALE, 1, t);
-                        nMix = lerp(0.48, 1, t);
+                        nMix = lerp(0.5, 1, t);
                     }
                 } else {
                     const df = dockFrac[i];
@@ -589,11 +546,10 @@ const renderDesktopNav = (scrollY, progress) => {
                     ny = lerp(activeY, pastY, df);
                     nAngle = 0;
                     nScale = lerp(1, DOCK_SCALE, df);
-                    nMix = lerp(1, 0.35, df);
+                    nMix = lerp(1, 0.38, df);
                 }
             }
 
-            // Blend with scrollbar-hover proportional minimap pose
             const mx = dockX;
             const my = targetMapY;
             const mMix = i === activeIndex ? 1 : 0.72;
@@ -602,7 +558,7 @@ const renderDesktopNav = (scrollY, progress) => {
             const y = lerp(ny, my, hoverMix);
             const angle = lerp(nAngle, 0, hoverMix);
             const scale = lerp(nScale, DOCK_SCALE, hoverMix);
-            const mix = clamp(Math.max(lerp(nMix, mMix, hoverMix), item.hoverMix), 0.35, 1);
+            const mix = clamp(Math.max(lerp(nMix, mMix, hoverMix), item.hoverMix), 0.38, 1);
 
             c.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${angle.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
             c.el.style.color = `color-mix(in srgb, var(--ink) ${(mix * 100).toFixed(1)}%, var(--paper))`;
@@ -615,9 +571,8 @@ const renderDesktopNav = (scrollY, progress) => {
             maxY = Math.max(maxY, y + halfH);
         }
 
-        // Update accessible hitbox <a> (keep clear of the 60px right-edge scrollbar)
         const inRail = ui > 0.15 && ui < 0.85 && hoverMix < 0.3;
-        const clampedMaxX = Math.min(maxX + 6, vw - 60);
+        const clampedMaxX = Math.min(maxX + 6, vw - 56);
         const padMinX = minX - 6;
         const padMinY = minY - 4;
         const padMaxY = maxY + 4;
@@ -773,7 +728,6 @@ rulerEl.addEventListener("keydown", (event) => {
     }
 });
 
-// Desktop TOC link hover & smooth jump click
 const jumpToSection = (sectionId, index) => {
     const targetEl = document.getElementById(sectionId);
     if (!targetEl) {
@@ -811,7 +765,7 @@ tocItems.forEach((item) => {
     });
 });
 
-// Mobile HUD drawer & horizontal tick scrubber
+// Mobile drawer & scrub bar
 const toggleDrawer = () => setMobileDrawerOpen(!isMobileDrawerOpen);
 
 mobileToggleBtn?.addEventListener("click", toggleDrawer);
