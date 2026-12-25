@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="The personal site of Bedanta D — engineering, projects, and other internet things.">
-    <meta name="theme-color" content="#f3f3ef">
+    <meta name="description" content="Personal site of Bedanta D — engineering, projects, and web tools.">
+    <meta name="theme-color" content="#f9f9f8">
     <meta name="darkreader-lock">
     <title>Bedanta D — Personal site</title>
 
@@ -18,7 +18,6 @@
 </head>
 <body>
 
-    <!-- Desktop Artcraft-style Scroll Ruler & Morphing Side Navigation -->
     <aside class="artcraft-ruler" id="artcraft-ruler" role="scrollbar" aria-label="Page position" aria-controls="main-content" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
         <div class="ruler-backdrop" aria-hidden="true"></div>
         <div class="ruler-track" id="ruler-track" aria-hidden="true"></div>
@@ -45,7 +44,7 @@
     <aside class="mobile-nav" id="mobile-nav" aria-label="Page navigation">
         <div class="mobile-nav-drawer" id="mobile-nav-drawer" aria-hidden="true">
             <div class="mobile-nav-drawer-header">
-                <span class="mobile-nav-drawer-title">SECTION INDEX</span>
+                <span class="mobile-nav-drawer-title">INDEX</span>
                 <span class="mobile-nav-drawer-hint" id="mobile-drawer-percent">000%</span>
             </div>
             <div class="mobile-scrub-strip" id="mobile-scrub-strip" role="slider" aria-label="Scroll position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
@@ -88,13 +87,12 @@
         </div>
     </aside>
 
-    <!-- Main Website -->
     <main class="container" id="main-content">
 
         <header class="site-header">
             <a class="wordmark" href="#" aria-label="Bedanta D home">BD<span>.</span></a>
             <div class="header-actions">
-                <span class="header-note">INDEPENDENTLY CURIOUS · EST. 2006 (My Birth Year)</span>
+                <span class="header-note">EST. 2006 (My Birth Year)</span>
                 <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
                     <svg class="theme-toggle-icon" viewBox="0 0 16 16" aria-hidden="true">
                         <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" />
@@ -105,36 +103,32 @@
             </div>
         </header>
 
-        <!-- Hero Window -->
         <section class="window hero" id="intro">
             <div class="window-content">
 
                 <div class="profile">
-                    <img src="media/avatar.png"
-                         alt="Avatar">
+                    <img src="media/avatar.png" alt="Bedanta's pixel art avatar">
                 </div>
 
                 <div class="hero-text">
                     <p class="hero-kicker"><span class="status-dot" aria-hidden="true"></span> ENGINEERING STUDENT · JOJO · HUMAN</p>
-                    <h1>Building<br>things<span class="accent-dot">.</span></h1>
+                    <h1>Building things.</h1>
 
                     <p id="changing-text">
                         Electrical Engineering Student
                     </p>
 
-                    <a class="hero-link" href="#projects">EXPLORE MY WORK <span aria-hidden="true">↘</span></a>
+                    <a class="hero-link" href="#projects">See my projects <span aria-hidden="true">↓</span></a>
                 </div>
 
             </div>
-
         </section>
 
-        <!-- About -->
         <section id="about" class="window">
 
             <div class="section-heading">
-                <span class="section-index">01 / ABOUT</span>
-                <h2>A little about me<span class="accent-dot">.</span></h2>
+                <span class="section-index">01</span>
+                <h2>About</h2>
             </div>
 
             <div class="window-content about">
@@ -149,19 +143,17 @@
 
         </section>
 
-        <!-- Projects -->
         <section id="projects" class="window">
 
             <div class="section-heading">
-                <span class="section-index">02 / SELECTED WORK</span>
-                <h2>Things I’ve made<span class="accent-dot">.</span></h2>
+                <span class="section-index">02</span>
+                <h2>Things I’ve made</h2>
             </div>
 
             <div class="window-content section-grid">
 
-
                 <article class="card">
-                    <img class="card-icon" src="https://ccvaults.com/thumbnails/10.%20Items/11.%20Materials/Charcoal.png" alt="Project icon">
+                    <img class="card-icon" src="https://ccvaults.com/thumbnails/10.%20Items/11.%20Materials/Charcoal.png" alt="dotCalc icon">
                     <div class="card-copy">
                         <span class="card-title">dotCalc</span>
                         <p class="card-meta">A NOTHING-themed calculator app with unit conversions and base operations.</p>
@@ -170,16 +162,16 @@
                 </article>
 
                 <article class="card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/31.%20Spawn%20Eggs/cat_spawn_egg.png" alt="Project icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/31.%20Spawn%20Eggs/cat_spawn_egg.png" alt="Book icon">
                     <div class="card-copy">
                         <span class="card-title">Alimo, Are You Okay? - My Book</span>
                         <p class="card-meta">My writing project about a cat, exploring mood and memory.</p>
                     </div>
                     <a class="card-link" href="https://amzn.in/d/9q4IxJj" target="_blank" rel="noreferrer">Open</a>
                 </article>
-                
+
                 <article class="card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/34.%20Uncategorized/Paper.png" alt="Project icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/34.%20Uncategorized/Paper.png" alt="PDF2Img icon">
                     <div class="card-copy">
                         <span class="card-title">PDF2Img - Discord PDF Viewer</span>
                         <p class="card-meta">Not that kind of a "pdf". This bot allows viewing of .pdf files directly in chat.</p>
@@ -188,7 +180,7 @@
                 </article>
 
                 <article class="card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/20.%20Compass/Clock.png" alt="Project icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/20.%20Compass/Clock.png" alt="EasyCounter icon">
                     <div class="card-copy">
                         <span class="card-title">EasyCounter - Counter App for Android</span>
                         <p class="card-meta">It's just a simple counter app with logging and stepping features.</p>
@@ -197,7 +189,7 @@
                 </article>
 
                 <article class="card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/11.%20Materials/Iron_Ingot.png" alt="Project icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/11.%20Materials/Iron_Ingot.png" alt="D4C icon">
                     <div class="card-copy">
                         <span class="card-title">D4C - Discord User App</span>
                         <p class="card-meta">A custom user bot for easy utilities on Discord.</p>
@@ -206,16 +198,16 @@
                 </article>
 
                 <article class="card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/20.%20Blocks/39.%20Admin/Barrier.png" alt="Project icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/20.%20Blocks/39.%20Admin/Barrier.png" alt="DiscordSB icon">
                     <div class="card-copy">
                         <span class="card-title">DiscordSB - Discord Self Bot</span>
                         <p class="card-meta">Unsafe version of an user app, runs from your account.</p>
                     </div>
                     <a class="card-link" href="https://github.com/bedxnta/discordsb" target="_blank" rel="noreferrer">Open</a>
                 </article>
-                
+
                 <article class="card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/35.%20Happy%20Ghast/blue_harness.png" alt="Project icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/35.%20Happy%20Ghast/blue_harness.png" alt="Sicher icon">
                     <div class="card-copy">
                         <span class="card-title">Sicher - Message Encryptor</span>
                         <p class="card-meta">A privacy-focused message encryptor.</p>
@@ -226,17 +218,16 @@
 
         </section>
 
-        <!-- Applets -->
         <section id="applets" class="window">
 
             <div class="section-heading">
-                <span class="section-index">03 / LITTLE UTILITIES</span>
-                <h2>Tools for the web<span class="accent-dot">.</span></h2>
+                <span class="section-index">03</span>
+                <h2>Tools for the web</h2>
             </div>
 
             <div class="window-content section-grid">
                 <article class="card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/32.%20Admin/Command_Block_Minecart.png" alt="Project icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/32.%20Admin/Command_Block_Minecart.png" alt="8051 Instruction Set icon">
                     <div class="card-copy">
                         <span class="card-title">8051 Instruction Set</span>
                         <p class="card-meta">Instruction set for 8051 Microcontroller.</p>
@@ -260,31 +251,30 @@
                     <a class="card-link" href="https://redpull.vercel.app" target="_blank" rel="noreferrer">Open</a>
                 </article>
                 <article class="card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/21.%20Decoration/Amethyst_Cluster.png" alt="Applet icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/21.%20Decoration/Amethyst_Cluster.png" alt="CCPS icon">
                     <div class="card-copy">
                         <span class="card-title">CCPS - Controller CPS Tester</span>
                         <p class="card-meta">A small tool to test click speed for controllers.</p>
                     </div>
-                    <a class="card-link" href="https://bedxnta.github.io/ccps/" target="_blank">Open</a>
+                    <a class="card-link" href="https://bedxnta.github.io/ccps/" target="_blank" rel="noreferrer">Open</a>
                 </article>
                 <article class="card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/22.%20Coral/Fire_Coral.png" alt="Applet icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/22.%20Coral/Fire_Coral.png" alt="Speed Dial Gen icon">
                     <div class="card-copy">
                         <span class="card-title">Speed Dial Gen</span>
                         <p class="card-meta">Thumbnail generator for Opera GX speed dials.</p>
                     </div>
-                    <a class="card-link" href="https://bedxnta.github.io/spdialgen/" target="_blank">Open</a>
+                    <a class="card-link" href="https://bedxnta.github.io/spdialgen/" target="_blank" rel="noreferrer">Open</a>
                 </article>
             </div>
 
         </section>
 
-        <!-- PC Specs -->
         <section id="pc-specs" class="window">
 
             <div class="section-heading">
-                <span class="section-index">04 / THE WORKBENCH</span>
-                <h2>My setup<span class="accent-dot">.</span></h2>
+                <span class="section-index">04</span>
+                <h2>My setup</h2>
             </div>
 
             <div class="window-content">
@@ -332,7 +322,7 @@
                             <div class="card-copy">
                                 <span class="card-title">Keyboard</span>
                                 <p class="card-meta">AULA F75</p>
-                                <p style="font-size: 12px;">Star-Vector Switches</p>
+                                <p class="card-submeta">Star-Vector Switches</p>
                             </div>
                             <a class="card-link" href="https://aulaindia.com/product/aula-f75-75-wireless-trio-mode-mechanical-gaming-keyboard-with-knob-thunder-black-star-vectorseiya-switch-f75tbs/" target="_blank" rel="noreferrer">Link</a>
                         </article>
@@ -347,7 +337,7 @@
                         </article>
 
                         <article class="card">
-                            <img class="card-icon" src="https://ccvaults.com/assets/80.%20Particles/note.png" alt="Headset icon">
+                            <img class="card-icon" src="https://ccvaults.com/assets/80.%20Particles/note.png" alt="Audio icon">
                             <div class="card-copy">
                                 <span class="card-title">Audio Devices</span>
                                 <p class="card-meta">Nothing Ear</p>
@@ -356,7 +346,7 @@
                         </article>
 
                         <article class="card">
-                            <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/18.%20Consumables/Saddle.png" alt="Monitor icon">
+                            <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/18.%20Consumables/Saddle.png" alt="Controller icon">
                             <div class="card-copy">
                                 <span class="card-title">Controller</span>
                                 <p class="card-meta">Evofox Elite X2 Pro</p>
@@ -369,17 +359,16 @@
 
         </section>
 
-        <!-- Contact -->
         <section id="contact" class="window">
 
             <div class="section-heading">
-                <span class="section-index">05 / SAY HELLO</span>
-                <h2>Find me around<span class="accent-dot">.</span></h2>
+                <span class="section-index">05</span>
+                <h2>Find me around</h2>
             </div>
 
             <div class="window-content section-grid">
                 <article class="card contact-card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/23.%20Flowers/Dandelion.png" alt="Contact icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/23.%20Flowers/Dandelion.png" alt="Email icon">
                     <div class="card-copy">
                         <span class="card-title">Email</span>
                         <p class="card-meta">atgc[at]duck[dot]com</p>
@@ -387,15 +376,15 @@
                 </article>
 
                 <article class="card contact-card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/34.%20Uncategorized/open_eyeblossom.png" alt="Contact icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/34.%20Uncategorized/open_eyeblossom.png" alt="GitHub icon">
                     <div class="card-copy">
                         <span class="card-title">GitHub</span>
-                        <p class="card-meta"><a href="https://github.com/bedxnta" target="_blank">github.com/bedxnta</a></p>
+                        <p class="card-meta"><a href="https://github.com/bedxnta" target="_blank" rel="noreferrer">github.com/bedxnta</a></p>
                     </div>
                 </article>
 
                 <article class="card contact-card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/23.%20Flowers/Cornflower.png" alt="Contact icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/23.%20Flowers/Cornflower.png" alt="Discord icon">
                     <div class="card-copy">
                         <span class="card-title">Discord</span>
                         <p class="card-meta">@uhcosmo</p>
@@ -403,30 +392,29 @@
                 </article>
 
                 <article class="card contact-card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/23.%20Flowers/Allium.png" alt="Contact icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/23.%20Flowers/Allium.png" alt="Steam icon">
                     <div class="card-copy">
                         <span class="card-title">Steam</span>
-                        <p class="card-meta"><a href="https://steamcommunity.com/id/cosmeowx" target="_blank">Cosmo</a></p>
+                        <p class="card-meta"><a href="https://steamcommunity.com/id/cosmeowx" target="_blank" rel="noreferrer">Cosmo</a></p>
                     </div>
                 </article>
 
                 <article class="card contact-card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/23.%20Flowers/Pink_Petals.png" alt="Contact icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/23.%20Flowers/Pink_Petals.png" alt="Instagram icon">
                     <div class="card-copy">
                         <span class="card-title">Instagram</span>
-                        <p class="card-meta"><a href="https://instagram.com/7teen.april" target="_blank">@bedxnta</a></p>
+                        <p class="card-meta"><a href="https://instagram.com/7teen.april" target="_blank" rel="noreferrer">@bedxnta</a></p>
                     </div>
                 </article>
             </div>
 
         </section>
 
-        <!-- Donate -->
         <section id="donate" class="window">
 
             <div class="section-heading">
-                <span class="section-index">06 / SUPPORT</span>
-                <h2>Keep the lights on<span class="accent-dot">.</span></h2>
+                <span class="section-index">06</span>
+                <h2>Keep the lights on</h2>
             </div>
 
             <div class="window-content donate-grid section-grid">
@@ -438,11 +426,11 @@
                     </div>
                 </article>
                 <article class="card contact-card">
-                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/11.%20Materials/Gold_Ingot.png" alt="UPI icon">
+                    <img class="card-icon" src="https://ccvaults.com/assets/10.%20Items/11.%20Materials/Gold_Ingot.png" alt="PayPal icon">
                     <div class="card-copy">
                         <span class="card-title">PayPal</span>
                         <p class="card-meta">bedantadey174@gmail.com</p>
-                        <p class="card-meta"><a href="https://paypal.me/bedanjo" target="_blank">@bedanjo</a></p>
+                        <p class="card-meta"><a href="https://paypal.me/bedanjo" target="_blank" rel="noreferrer">@bedanjo</a></p>
                     </div>
                 </article>
             </div>
