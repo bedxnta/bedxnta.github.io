@@ -209,7 +209,6 @@ button {
     right: 0;
     left: 0;
     height: 0;
-    will-change: transform;
 }
 
 .ruler-tick-line {
@@ -492,7 +491,7 @@ body,
     margin-top: 34px;
     overflow: hidden;
     background: var(--soft);
-    animation: hero-enter 0.9s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: hero-enter 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     transition: background-color 0.5s ease;
 }
 
@@ -629,7 +628,15 @@ body,
     line-height: 0.88;
     letter-spacing: -0.055em;
     font-weight: 700;
-    animation: title-enter 0.8s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.title-line {
+    display: inline-block;
+    animation: title-enter 720ms 140ms cubic-bezier(.16, 1, .3, 1) backwards;
+}
+
+.title-line + br + .title-line {
+    animation-delay: 225ms;
 }
 
 @keyframes title-enter {
@@ -650,7 +657,7 @@ body,
     color: var(--muted);
     font-size: clamp(1rem, 2vw, 1.35rem);
     transition: color 0.35s ease;
-    animation: subtitle-enter 0.7s 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: subtitle-enter 0.55s 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @keyframes subtitle-enter {
@@ -667,20 +674,29 @@ body,
     }
 }
 
-#changing-text.text-change {
-    animation: text-change 0.4s ease both;
+#changing-text {
+    display: grid;
+    align-content: start;
 }
 
-@keyframes text-change {
-    from {
-        opacity: 0;
-        transform: translateY(5px);
-    }
+#changing-text > span {
+    grid-area: 1 / 1;
+    transition: opacity 180ms ease, transform 230ms ease;
+}
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+#changing-text > [aria-hidden="true"] {
+    opacity: 0;
+    transform: translateY(-0.4em);
+    user-select: none;
+    pointer-events: none;
+}
+
+#changing-text > [aria-hidden="false"] {
+    animation: phrase-in 380ms 130ms cubic-bezier(.2,.8,.2,1) backwards;
+}
+
+@keyframes phrase-in {
+    from { opacity: 0; transform: translateY(0.55em); }
 }
 
 .hero-link {
@@ -694,7 +710,7 @@ body,
     border-bottom: 1px solid var(--ink);
     text-decoration: none;
     transition: color 0.35s ease, border-color 0.35s ease, gap 0.35s ease;
-    animation: hero-link-enter 0.7s 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: hero-link-enter 0.55s 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @keyframes hero-link-enter {
@@ -766,7 +782,8 @@ body,
     transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.section-heading.reveal.is-visible h2::after {
+.section-heading:not(.reveal) h2::after,
+.section-heading.is-visible h2::after {
     transform: scaleX(1);
 }
 
@@ -813,7 +830,7 @@ body,
     background: var(--card);
     overflow: hidden;
     translate: 0 0;
-    transition: background 0.45s ease, border-color 0.4s ease, translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: background-color 350ms, border-color 240ms, translate 320ms cubic-bezier(.2,.8,.2,1);
 }
 
 .card::before {
@@ -829,34 +846,23 @@ body,
     transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.card::after {
-    position: absolute;
-    top: -60%;
-    left: -45%;
-    width: 30%;
-    height: 220%;
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 10%, transparent), transparent);
-    content: "";
-    opacity: 0;
-    pointer-events: none;
-    transform: rotate(18deg) translateX(-180%);
-    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
+@media (hover: hover) and (pointer: fine) {
+    .card:hover {
+        translate: 0 -3px;
+        border-color: var(--ink);
+    }
+
+    .card:hover::before {
+        transform: scaleY(1);
+    }
+
+    .card:hover .card-icon:not(.axis-compass) {
+        transform: scale(1.06) rotate(-4deg);
+    }
 }
 
-.card:hover {
-    translate: 0 -7px;
-    border-color: var(--ink);
-}
-
-.card:hover::before,
 .card:focus-within::before {
     transform: scaleY(1);
-}
-
-.card:hover::after,
-.card:focus-within::after {
-    opacity: 1;
-    transform: rotate(18deg) translateX(650%);
 }
 
 .card-icon {
@@ -870,28 +876,42 @@ body,
     transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.4s ease;
 }
 
-.card:hover .card-icon {
-    transform: scale(1.1) rotate(-6deg);
+.axis-compass {
+    filter: none;
+    padding: 4px;
 }
 
-.reveal {
+.axis-needle {
+    transform-origin: 24px 24px;
+    transform: rotate(46deg);
+    transition: transform 650ms cubic-bezier(.22, 1.45, .35, 1);
+}
+
+.axis-card.is-visible .axis-needle {
+    animation: compass-settle 950ms var(--reveal-delay, 0ms) ease-out backwards;
+}
+
+@keyframes compass-settle {
+    from { transform: rotate(-70deg); }
+    65% { transform: rotate(54deg); }
+    85% { transform: rotate(43deg); }
+}
+
+.axis-card:is(:hover, :focus-within) .axis-needle {
+    transform: rotate(0deg);
+}
+
+/* Keep the hover and theme transitions independent of the one-time entrance. */
+.reveal:not(.is-visible):not(:focus-within) {
     opacity: 0;
-    transform: translateY(28px);
-    transition:
-        opacity 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
-        transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1),
-        translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms;
 }
 
 .reveal.is-visible {
-    opacity: 1;
-    transform: translateY(0);
+    animation: reveal-item 510ms var(--reveal-delay, 0ms) cubic-bezier(.2,.8,.2,1) backwards;
 }
 
-.card.reveal.is-visible:hover {
-    translate: 0 -7px;
-    border-color: var(--ink);
+@keyframes reveal-item {
+    from { opacity: 0; transform: translateY(15px); }
 }
 
 .card-copy {
@@ -1020,12 +1040,15 @@ body,
     }
 
     .mobile-nav-drawer {
-        overflow: hidden;
+        visibility: hidden;
+        overflow-y: auto;
+        max-height: calc(100dvh - 94px);
         opacity: 0;
         pointer-events: none;
         transform: translateY(10px) scale(0.985);
         transform-origin: bottom center;
         transition:
+            visibility 0s linear 260ms,
             opacity 0.22s ease,
             transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
             background-color 0.4s ease,
@@ -1033,13 +1056,23 @@ body,
     }
 
     .mobile-nav[data-open="true"] .mobile-nav-drawer {
+        visibility: visible;
+        transition-delay: 0s;
         opacity: 1;
         pointer-events: auto;
         transform: translateY(0) scale(1);
     }
 
-    .mobile-nav:not([data-open="true"]) .mobile-nav-drawer {
-        display: none;
+    .mobile-dock-progress {
+        height: 2px;
+        overflow: hidden;
+    }
+
+    .mobile-dock-progress-fill {
+        height: 100%;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: left;
     }
 
     .mobile-nav-drawer-header {
@@ -1488,12 +1521,14 @@ body,
     *::before,
     *::after {
         scroll-behavior: auto !important;
+        animation-delay: 0s !important;
+        transition-delay: 0s !important;
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
 
-    .reveal {
+    .reveal:not(.is-visible):not(:focus-within) {
         opacity: 1;
         transform: none;
     }

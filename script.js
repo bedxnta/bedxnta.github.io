@@ -11,30 +11,25 @@ themeToggle.setAttribute("aria-label", `Switch to ${savedTheme === "dark" ? "lig
 themeToggle.querySelector(".theme-toggle-label").textContent = savedTheme === "dark" ? "LIGHT" : "DARK";
 themeColor.content = savedTheme === "dark" ? "#111111" : "#f3f3ef";
 
-const revealItems = document.querySelectorAll(
-    "main > section:not(.hero), .section-heading, .about > p, .section-grid > .card, #pc-specs .specs-divider, #pc-specs .peripherals-title"
-);
+// Keep section anchors stationary. Stagger only items entering the same frame.
+if (!prefersReducedMotion.matches && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+        let order = 0;
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const item = entry.target;
+            item.style.setProperty("--reveal-delay", Math.min(order++, 3) * 45 + "ms");
+            item.classList.add("is-visible");
+            observer.unobserve(item);
+        }
+    }, { rootMargin: "0px 0px 12px" });
 
-revealItems.forEach((item) => item.classList.add("reveal"));
-document.querySelectorAll(".section-grid").forEach((grid) => {
-    grid.querySelectorAll(":scope > .card").forEach((card, index) => {
-        card.style.setProperty("--reveal-delay", `${Math.min(index * 80, 320)}ms`);
+    document.querySelectorAll(
+        ".section-heading, .about > p, .section-grid > .card, #pc-specs .specs-divider, #pc-specs .peripherals-title"
+    ).forEach((item) => {
+        item.classList.add("reveal");
+        observer.observe(item);
     });
-});
-
-if (prefersReducedMotion.matches || !("IntersectionObserver" in window)) {
-    revealItems.forEach((item) => item.classList.add("is-visible"));
-} else {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("is-visible");
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-
-    revealItems.forEach((item) => revealObserver.observe(item));
 }
 
 themeToggle.addEventListener("click", () => {
@@ -54,19 +49,35 @@ const texts = [
     "Building Weird Internet Things"
 ];
 
+// Stack the phrases in one grid cell so the widest wrap reserves its space.
+const phrases = texts.map((text, i) => {
+    const span = document.createElement("span");
+    span.textContent = text;
+    span.setAttribute("aria-hidden", String(i !== 0));
+    return span;
+});
+changingText.replaceChildren(...phrases);
 let textIndex = 0;
-
-setInterval(() => {
-    if (document.hidden) {
-        return;
-    }
-
-    textIndex = (textIndex + 1) % texts.length;
-    changingText.textContent = texts[textIndex];
-    changingText.classList.remove("text-change");
-    void changingText.offsetWidth;
-    changingText.classList.add("text-change");
-}, 2500);
+let textTimer;
+let heroVisible = true;
+const syncPhrases = () => {
+    clearInterval(textTimer);
+    if (!heroVisible || document.hidden || prefersReducedMotion.matches) return;
+    textTimer = setInterval(() => {
+        phrases[textIndex].setAttribute("aria-hidden", "true");
+        textIndex = (textIndex + 1) % phrases.length;
+        phrases[textIndex].setAttribute("aria-hidden", "false");
+    }, 3300);
+};
+if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+        heroVisible = entry.isIntersecting;
+        syncPhrases();
+    }).observe(changingText);
+}
+document.addEventListener("visibilitychange", syncPhrases);
+prefersReducedMotion.addEventListener("change", syncPhrases);
+syncPhrases();
 
 /* =========================================================
    Helpers
@@ -109,6 +120,8 @@ const mobileCurrentBtn = document.getElementById("mobile-nav-current");
 const mobileCurrentIdxEl = document.getElementById("mobile-current-index");
 const mobileCurrentNameEl = document.getElementById("mobile-current-name");
 const mobilePercentEl = document.getElementById("mobile-percent");
+const mobileDrawerPercent = document.getElementById("mobile-drawer-percent");
+const mobileDockFill = document.getElementById("mobile-dock-progress-fill");
 const mobileScrubStrip = document.getElementById("mobile-scrub-strip");
 const mobileScrubFill = document.getElementById("mobile-scrub-fill");
 const mobileScrubThumb = document.getElementById("mobile-scrub-thumb");
@@ -218,7 +231,12 @@ let lastFrameTime = 0;
 let layoutDirty = true;
 
 const setMobileDrawerOpen = (open) => {
+    if (isMobileDrawerOpen === open) return;
+    if (!open && mobileDrawerEl?.contains(document.activeElement)) {
+        mobileToggleBtn.focus({ preventScroll: true });
+    }
     isMobileDrawerOpen = open;
+    mobileDrawerEl?.toggleAttribute("inert", !open);
     if (!mobileNavEl) {
         return;
     }
@@ -358,21 +376,16 @@ const updateMobileNav = (scrollY, progress) => {
         document.documentElement.style.removeProperty("--background-parallax-y");
     }
 
-    const pctInt = Math.round(progress * 100);
-    if (mobileScrubFill) {
-        mobileScrubFill.style.transform = `scaleX(${progress.toFixed(4)})`;
+    const percent = String(Math.round(progress * 100)).padStart(3, "0") + "%";
+    mobileDockFill.style.transform = `scaleX(${progress})`;
+    if (mobilePercentEl.textContent !== percent) {
+        mobilePercentEl.textContent = percent;
+        mobileDrawerPercent.textContent = percent;
+        mobileScrubStrip.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
     }
-    if (mobileScrubThumb && mobileScrubStrip) {
-        const stripW = mobileScrubStrip.clientWidth || 1;
-        const thumbX = progress * Math.max(0, stripW - 2);
-        mobileScrubThumb.style.transform = `translate3d(${thumbX.toFixed(1)}px, 0, 0)`;
-    }
-    if (mobileScrubStrip) {
-        mobileScrubStrip.setAttribute("aria-valuenow", String(pctInt));
-    }
-    if (mobilePercentEl) {
-        mobilePercentEl.textContent = `${String(pctInt).padStart(3, "0")}%`;
-    }
+    mobileScrubFill.style.transform = `scaleX(${progress})`;
+    mobileScrubThumb.style.left = `${progress * 100}%`;
+    mobileScrubThumb.style.transform = `translateX(-${progress * 100}%)`;
 
     const activationLine = scrollY + 32;
     let activeIndex = 0;
@@ -388,6 +401,7 @@ const updateMobileNav = (scrollY, progress) => {
     }
 };
 
+let lastTickSpan;
 const renderDesktopNav = (scrollY, progress) => {
     document.documentElement.style.removeProperty("--background-parallax-y");
 
@@ -395,14 +409,15 @@ const renderDesktopNav = (scrollY, progress) => {
     const normalSpan = Math.max(1, docH - TOP_PAD - BOT_PAD);
     const reduced = prefersReducedMotion.matches;
 
-    // 1. Update 101 tick rows (smoothly interpolate 1:1 document scale <-> compressed minimap)
-    for (let i = 0; i < tickRows.length; i++) {
-        const tick = tickRows[i];
-        const yNormal = TOP_PAD + tick.ratio * normalSpan - scrollY;
-        const yCompressed = TOP_PAD + tick.ratio * mapSpan;
-        const y = lerp(yNormal, yCompressed, hoverMix);
-        tick.el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    // All 101 ticks move together while scrolling. Only re-space them as the ruler morphs.
+    const span = lerp(normalSpan, mapSpan, hoverMix);
+    if (span !== lastTickSpan) {
+        for (const tick of tickRows) {
+            tick.el.style.transform = `translateY(${(TOP_PAD + tick.ratio * span).toFixed(2)}px)`;
+        }
+        lastTickSpan = span;
     }
+    rulerTrack.style.transform = `translate3d(0, ${-scrollY * (1 - hoverMix)}px, 0)`;
 
     // 2. Viewport lens box (visible in scrollbar hover mode)
     const lensH = Math.max(14, (vh / Math.max(1, docH)) * mapSpan);
@@ -698,7 +713,7 @@ const requestRender = (remeasure = false) => {
 const scrubToClientY = (clientY) => {
     const mapSpan = Math.max(1, vh - TOP_PAD - BOT_PAD);
     const ratio = clamp((clientY - TOP_PAD) / mapSpan, 0, 1);
-    window.scrollTo({ top: ratio * maxScroll, behavior: "auto" });
+    window.scrollTo({ top: ratio * maxScroll, behavior: "instant" });
 };
 
 rulerEl.addEventListener("pointerenter", (event) => {
@@ -843,7 +858,7 @@ const scrubMobileX = (clientX) => {
     }
     const rect = mobileScrubStrip.getBoundingClientRect();
     const ratio = clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
-    window.scrollTo({ top: ratio * maxScroll, behavior: "auto" });
+    window.scrollTo({ top: ratio * maxScroll, behavior: "instant" });
 };
 
 mobileScrubStrip?.addEventListener("pointerdown", (event) => {
@@ -895,6 +910,7 @@ mobileScrubStrip?.addEventListener("keydown", (event) => {
 window.addEventListener("scroll", () => requestRender(false), { passive: true });
 window.addEventListener("resize", () => requestRender(true));
 desktopMedia.addEventListener("change", () => requestRender(true));
+prefersReducedMotion.addEventListener("change", () => requestRender());
 
 if ("ResizeObserver" in window) {
     new ResizeObserver(() => requestRender(true)).observe(document.querySelector(".container"));
