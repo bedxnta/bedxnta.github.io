@@ -2,17 +2,53 @@ const changingText = document.getElementById("changing-text");
 const themeToggle = document.getElementById("theme-toggle");
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const sections = [...document.querySelectorAll("main > section")];
-const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const desktopMedia = window.matchMedia("(min-width: 1024px)");
 const savedTheme = document.documentElement.dataset.theme || "light";
 
-themeToggle.setAttribute("aria-pressed", String(savedTheme === "dark"));
-themeToggle.setAttribute("aria-label", `Switch to ${savedTheme === "dark" ? "light" : "dark"} mode`);
-themeToggle.querySelector(".theme-toggle-label").textContent = savedTheme === "dark" ? "LIGHT" : "DARK";
-themeColor.content = savedTheme === "dark" ? "#111111" : "#f3f3ef";
+function setAppearance(theme) {
+    const dark = theme === "dark";
+    document.documentElement.dataset.theme = theme;
+    themeToggle.setAttribute("aria-pressed", String(dark));
+    themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    themeColor.content = dark ? "#101216" : "#f8f8f4";
+}
+setAppearance(savedTheme);
+themeToggle.addEventListener("click", () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    setAppearance(theme);
+    try { localStorage.setItem("bedanta-theme", theme); } catch {}
+});
+
+const clock = document.querySelector(".local-time");
+const localTime = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata"
+});
+function updateTime() {
+    clock.textContent = localTime.format(Date.now()) + " IST";
+    setTimeout(updateTime, 60000 - Date.now() % 60000);
+}
+updateTime();
+
+const toast = document.querySelector(".toast");
+let toastTimeout;
+document.querySelectorAll(".copy").forEach((button) => {
+    button.addEventListener("click", async () => {
+        const field = button.closest(".card").querySelector(".card-meta");
+        const value = field.textContent.trim().replace("[at]", "@").replace("[dot]", ".");
+        try {
+            await navigator.clipboard.writeText(value);
+            toast.textContent = button.getAttribute("aria-label").slice(5) + " copied";
+        } catch {
+            toast.textContent = value;
+        }
+        toast.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove("show"), 2400);
+    });
+});
 
 // Keep section anchors stationary. Stagger only items entering the same frame.
-if (!prefersReducedMotion.matches && "IntersectionObserver" in window) {
+if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((entries) => {
         let order = 0;
         for (const entry of entries) {
@@ -25,29 +61,14 @@ if (!prefersReducedMotion.matches && "IntersectionObserver" in window) {
     }, { rootMargin: "0px 0px 12px" });
 
     document.querySelectorAll(
-        ".section-heading, .about > p, .section-grid > .card, #pc-specs .specs-divider, #pc-specs .peripherals-title"
+        ".section-heading, .about > p, .section-grid > .card, .peripherals-title"
     ).forEach((item) => {
         item.classList.add("reveal");
         observer.observe(item);
     });
 }
 
-themeToggle.addEventListener("click", () => {
-    const isDark = document.documentElement.dataset.theme !== "dark";
-    const theme = isDark ? "dark" : "light";
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("bedanta-theme", theme);
-    themeToggle.setAttribute("aria-pressed", String(isDark));
-    themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
-    themeToggle.querySelector(".theme-toggle-label").textContent = isDark ? "LIGHT" : "DARK";
-    themeColor.content = isDark ? "#111111" : "#f3f3ef";
-});
-
-const texts = [
-    "Electrical Engineering Student",
-    "Really Good Video Gamer",
-    "Building Weird Internet Things"
-];
+const texts = ["Android apps.", "web tools.", "Discord bots."];
 
 // Stack the phrases in one grid cell so the widest wrap reserves its space.
 const phrases = texts.map((text, i) => {
@@ -62,7 +83,7 @@ let textTimer;
 let heroVisible = true;
 const syncPhrases = () => {
     clearInterval(textTimer);
-    if (!heroVisible || document.hidden || prefersReducedMotion.matches) return;
+    if (!heroVisible || document.hidden) return;
     textTimer = setInterval(() => {
         phrases[textIndex].setAttribute("aria-hidden", "true");
         textIndex = (textIndex + 1) % phrases.length;
@@ -76,7 +97,6 @@ if ("IntersectionObserver" in window) {
     }).observe(changingText);
 }
 document.addEventListener("visibilitychange", syncPhrases);
-prefersReducedMotion.addEventListener("change", syncPhrases);
 syncPhrases();
 
 /* =========================================================
@@ -205,8 +225,8 @@ const BOT_PAD = 18;
 const TOC_TOP_BASE = 46;
 const TOC_ROW_GAP = 24;
 const TOC_ACTIVE_GAP = 28;
-const DOCK_SCALE = 20 / 42;
-const RAIL_SCALE = 21 / 42;
+const DOCK_SCALE = 16 / 42;
+const RAIL_SCALE = 17 / 42;
 
 let vw = window.innerWidth;
 let vh = window.innerHeight;
@@ -367,15 +387,6 @@ const updateOdometer = (pctInt) => {
 };
 
 const updateMobileNav = (scrollY, progress) => {
-    if (!prefersReducedMotion.matches) {
-        document.documentElement.style.setProperty(
-            "--background-parallax-y",
-            `${scrollY * -0.04}px`
-        );
-    } else {
-        document.documentElement.style.removeProperty("--background-parallax-y");
-    }
-
     const percent = String(Math.round(progress * 100)).padStart(3, "0") + "%";
     mobileDockFill.style.transform = `scaleX(${progress})`;
     if (mobilePercentEl.textContent !== percent) {
@@ -403,11 +414,9 @@ const updateMobileNav = (scrollY, progress) => {
 
 let lastTickSpan;
 const renderDesktopNav = (scrollY, progress) => {
-    document.documentElement.style.removeProperty("--background-parallax-y");
 
     const mapSpan = Math.max(1, vh - TOP_PAD - BOT_PAD);
     const normalSpan = Math.max(1, docH - TOP_PAD - BOT_PAD);
-    const reduced = prefersReducedMotion.matches;
 
     // All 101 ticks move together while scrolling. Only re-space them as the ruler morphs.
     const span = lerp(normalSpan, mapSpan, hoverMix);
@@ -474,7 +483,7 @@ const renderDesktopNav = (scrollY, progress) => {
     }
 
     // 6. Position every character of every TOC item
-    const rightAnchor = vw - 58;
+    const rightAnchor = vw - 55;
     const railX = vw - 28;
     const bottomBaseY = vh - 32;
 
@@ -492,7 +501,7 @@ const renderDesktopNav = (scrollY, progress) => {
         let maxY = -Infinity;
 
         const targetMapY = mapTocY[i] ?? pastY;
-        const staggerSpan = reduced ? 0 : 0.34;
+        const staggerSpan = 0.34;
         const railCenterY = lerp(
             bottomY - 68 - (RAIL_SCALE * W) * 0.5,
             (i === 0 ? pastY : activeY) + 76 + (RAIL_SCALE * W) * 0.5,
@@ -503,7 +512,7 @@ const renderDesktopNav = (scrollY, progress) => {
             const c = item.chars[cIdx];
             const distRight = W - c.midX;
             const dockX = rightAnchor - DOCK_SCALE * distRight;
-            const activeX = rightAnchor - distRight;
+            const activeX = rightAnchor - distRight * 0.72;
 
             let nx = dockX;
             let ny = bottomY;
@@ -511,21 +520,7 @@ const renderDesktopNav = (scrollY, progress) => {
             let nScale = DOCK_SCALE;
             let nMix = 0.35;
 
-            if (reduced) {
-                if (i === 0) {
-                    const docked = ui >= 0.5;
-                    nx = dockX;
-                    ny = docked ? pastY : bottomY;
-                    nScale = DOCK_SCALE;
-                    nMix = docked ? 0.35 : 0.95;
-                } else if (ui >= 0.85) {
-                    const df = dockFrac[i] >= 0.5 ? 1 : 0;
-                    nx = lerp(activeX, dockX, df);
-                    ny = lerp(activeY, pastY, df);
-                    nScale = lerp(1, DOCK_SCALE, df);
-                    nMix = lerp(1, 0.35, df);
-                }
-            } else if (i === 0) {
+            if (i === 0) {
                 if (ui <= 0) {
                     nx = dockX;
                     ny = bottomY;
@@ -595,7 +590,7 @@ const renderDesktopNav = (scrollY, progress) => {
                         nx = cubicBezierPoint(railX, railX, lerp(railX, activeX, 0.25), activeX, t);
                         ny = cubicBezierPoint(yRail, lerp(yRail, activeY, 0.75), activeY, activeY, t);
                         nAngle = lerp(-90, 0, t);
-                        nScale = lerp(RAIL_SCALE, 1, t);
+                        nScale = lerp(RAIL_SCALE, 0.72, t);
                         nMix = lerp(0.48, 1, t);
                     }
                 } else {
@@ -603,7 +598,7 @@ const renderDesktopNav = (scrollY, progress) => {
                     nx = lerp(activeX, dockX, df);
                     ny = lerp(activeY, pastY, df);
                     nAngle = 0;
-                    nScale = lerp(1, DOCK_SCALE, df);
+                    nScale = lerp(0.72, DOCK_SCALE, df);
                     nMix = lerp(1, 0.35, df);
                 }
             }
@@ -632,7 +627,7 @@ const renderDesktopNav = (scrollY, progress) => {
 
         // Update accessible hitbox <a> (keep clear of the 60px right-edge scrollbar)
         const inRail = ui > 0.15 && ui < 0.85 && hoverMix < 0.3;
-        const clampedMaxX = Math.min(maxX + 6, vw - 60);
+        const clampedMaxX = Math.min(maxX + 6, vw - 54);
         const padMinX = minX - 6;
         const padMinY = minY - 4;
         const padMaxY = maxY + 4;
@@ -676,7 +671,7 @@ const tickFrame = (now) => {
 
     let needsMoreFrames = false;
     const stepLerp = (current, target, speed) => {
-        if (prefersReducedMotion.matches || Math.abs(target - current) < 0.002) {
+        if (Math.abs(target - current) < 0.002) {
             return target;
         }
         needsMoreFrames = true;
@@ -783,7 +778,7 @@ rulerEl.addEventListener("keydown", (event) => {
         event.preventDefault();
         window.scrollTo({
             top: clamp(target, 0, maxScroll),
-            behavior: prefersReducedMotion.matches ? "auto" : "smooth"
+            behavior: "smooth"
         });
     }
 });
@@ -794,12 +789,14 @@ const jumpToSection = (sectionId, index) => {
     if (!targetEl) {
         return;
     }
+    const hash = index === 0 ? "#top" : "#" + sectionId;
+    if (location.hash !== hash) history.pushState(null, "", hash);
     const targetY = index === 0
         ? 0
         : clamp(targetEl.getBoundingClientRect().top + window.scrollY - 28, 0, maxScroll);
     window.scrollTo({
         top: targetY,
-        behavior: prefersReducedMotion.matches ? "auto" : "smooth"
+        behavior: "smooth"
     });
 };
 
@@ -827,7 +824,10 @@ tocItems.forEach((item) => {
 });
 
 // Mobile HUD drawer & horizontal tick scrubber
-const toggleDrawer = () => setMobileDrawerOpen(!isMobileDrawerOpen);
+const toggleDrawer = () => {
+    setMobileDrawerOpen(!isMobileDrawerOpen);
+    if (isMobileDrawerOpen) mobileLinks.find(link => link.hasAttribute("aria-current"))?.focus({ preventScroll: true });
+};
 
 mobileToggleBtn?.addEventListener("click", toggleDrawer);
 mobileCurrentBtn?.addEventListener("click", toggleDrawer);
@@ -902,7 +902,7 @@ mobileScrubStrip?.addEventListener("keydown", (event) => {
         event.preventDefault();
         window.scrollTo({
             top: clamp(target, 0, maxScroll),
-            behavior: prefersReducedMotion.matches ? "auto" : "smooth"
+            behavior: "smooth"
         });
     }
 });
@@ -910,7 +910,6 @@ mobileScrubStrip?.addEventListener("keydown", (event) => {
 window.addEventListener("scroll", () => requestRender(false), { passive: true });
 window.addEventListener("resize", () => requestRender(true));
 desktopMedia.addEventListener("change", () => requestRender(true));
-prefersReducedMotion.addEventListener("change", () => requestRender());
 
 if ("ResizeObserver" in window) {
     new ResizeObserver(() => requestRender(true)).observe(document.querySelector(".container"));
